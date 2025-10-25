@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Banana Quest 🍌</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #fff7c2, #f6e58d);
+      text-align: center;
+      margin: 0;
+      padding: 0;
+    }
+    .container {
+      max-width: 500px;
+      background: #fff;
+      margin: 50px auto;
+      border-radius: 20px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+      padding: 20px;
+    }
+    h1 {
+      color: #d4aa00;
+    }
+    img {
+      width: 100%;
+      border-radius: 10px;
+    }
+    input {
+      padding: 10px;
+      width: 70%;
+      margin: 10px 0;
+      border: 2px solid #d4aa00;
+      border-radius: 10px;
+    }
+    button {
+      background-color: #f1c40f;
+      color: #333;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    button:hover {
+      background-color: #d4aa00;
+      color: white;
+    }
+    .score {
+      font-weight: bold;
+      margin-top: 10px;
+    }
+    footer {
+      margin-top: 20px;
+      font-size: 0.9em;
+      color: #555;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h1>🍌 Banana Quest</h1>
+    <p>Welcome to Banana Quest! Enter your name to start solving puzzles.</p>
+
+    <div id="loginScreen">
+      <input type="text" id="playerName" placeholder="Enter your name" />
+      <button onclick="startGame()">Start Game</button>
+    </div>
+
+    <div id="gameScreen" style="display:none;">
+      <p>Hello <span id="displayName"></span> 👋, solve the puzzle below!</p>
+      <img id="puzzleImage" src="" alt="Banana Puzzle"/>
+      <br>
+      <input type="text" id="answerInput" placeholder="Your answer here...">
+      <br>
+      <button onclick="checkAnswer()">Submit</button>
+      <button onclick="nextPuzzle()">Next Puzzle</button>
+      <p id="feedback"></p>
+      <p class="score">Score: <span id="score">0</span></p>
+    </div>
+
+    <footer>
+      © 2025 Banana Quest | Powered by Banana API 🍌
+    </footer>
+  </div>
+
+  <script>
+    let correctAnswer = "";
+    let score = 0;
+
+    // Start Game Function
+    function startGame() {
+      const name = document.getElementById("playerName").value.trim();
+      if (name === "") {
+        alert("Please enter your name to start!");
+        return;
+      }
+      localStorage.setItem("playerName", name); // virtual identity
+      document.getElementById("displayName").textContent = name;
+      document.getElementById("loginScreen").style.display = "none";
+      document.getElementById("gameScreen").style.display = "block";
+      loadPuzzle();
+    }
+
+    // Load Puzzle from Banana API (Interoperability)
+    function loadPuzzle() {
+      fetch("https://marcconrad.com/uob/banana/api.php")
+        .then(response => response.json())
+        .then(data => {
+          document.getElementById("puzzleImage").src = data.question;
+          correctAnswer = data.solution;
+          document.getElementById("feedback").textContent = "";
+          document.getElementById("answerInput").value = "";
+        })
+        .catch(error => console.error("Error loading puzzle:", error));
+    }
+
+    // Event-Driven: When player submits an answer
+    function checkAnswer() {
+      const userAnswer = document.getElementById("answerInput").value.trim();
+      if (userAnswer === "") {
+        alert("Enter an answer before submitting!");
+        return;
+      }
+
+      if (parseInt(userAnswer) === correctAnswer) {
+        document.getElementById("feedback").textContent = "✅ Correct!";
+        score++;
+      } else {
+        document.getElementById("feedback").textContent = "❌ Try Again!";
+      }
+      document.getElementById("score").textContent = score;
+    }
+
+    // Load next puzzle
+    function nextPuzzle() {
+      loadPuzzle();
+    }
+  </script>
+
+</body>
+</html>
